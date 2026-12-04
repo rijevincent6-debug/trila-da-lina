@@ -1,9 +1,28 @@
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Trilha da Lina — Meu Primeiro Investimento Internacional",
     page_icon="🔆",
     layout="wide",
+)
+
+# Prevent mobile browser auto-translation from mutating Streamlit React DOM nodes
+components.html(
+    """
+    <script>
+      const doc = window.parent.document;
+      doc.documentElement.setAttribute('translate', 'no');
+      doc.documentElement.classList.add('notranslate');
+      if (!doc.querySelector('meta[name="google"]')) {
+        const meta = doc.createElement('meta');
+        meta.name = 'google';
+        meta.content = 'notranslate';
+        doc.head.appendChild(meta);
+      }
+    </script>
+    """,
+    height=0,
 )
 
 # --- Session State ---
@@ -21,11 +40,11 @@ for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
-# --- Finance dashboard styling + optional large-text accessibility ---
+# --- Finance dashboard styling + high-contrast readability + optional large text ---
 base_font_css = ""
 if st.session_state.large_text:
     base_font_css = """
-    .stApp p, .stApp li, .stApp label, .stApp div[data-testid="stMarkdownContainer"] p {
+    .stApp p, .stApp li, .stApp label, .stApp span, .stApp div[data-testid="stMarkdownContainer"] p {
         font-size: 1.15rem !important;
         line-height: 1.65 !important;
     }
@@ -35,32 +54,93 @@ st.markdown(
     f"""
     <style>
     :root {{
-      --ink: #14332b;
-      --muted: #647a70;
+      color-scheme: light !important;
+      --ink: #102a23;
+      --muted: #3b5248;
       --green: #147d59;
       --mint: #e7f5ed;
       --gold: #f0b84b;
     }}
-    .stApp {{
-      background: linear-gradient(145deg, #f4faf5 0%, #f5f7f2 54%, #eff6f5 100%);
-      color: var(--ink);
+    html, body, .stApp {{
+      color-scheme: light !important;
+      background: linear-gradient(145deg, #f4faf5 0%, #f5f7f2 54%, #eff6f5 100%) !important;
+      color: #102a23 !important;
       font-family: 'Segoe UI', sans-serif;
     }}
-    h1, h2, h3 {{
-      color: var(--ink);
+    /* Force high-contrast dark text across all native Streamlit widgets (even on Dark Mode phones) */
+    .stApp p,
+    .stApp li,
+    .stApp span,
+    .stApp label,
+    .stApp small,
+    .stApp div[data-testid="stMarkdownContainer"],
+    .stApp div[data-testid="stCaptionContainer"],
+    .stApp [data-testid="stWidgetLabel"] p,
+    .stApp [data-baseweb="radio"] label,
+    .stApp [data-baseweb="checkbox"] label,
+    .stApp [data-testid="stExpander"] summary,
+    .stApp [data-testid="stExpander"] p {{
+      color: #102a23 !important;
+    }}
+    .stApp [data-testid="stCaptionContainer"] p,
+    .stApp [data-testid="stMetricLabel"] p {{
+      color: #2f463d !important;
+      opacity: 1 !important;
+    }}
+    h1, h2, h3, h4 {{
+      color: #0d261f !important;
       font-family: 'Segoe UI', sans-serif;
       letter-spacing: -0.035em;
     }}
-    [data-testid="stHeader"] {{ background: rgba(244, 250, 245, 0.88); }}
+    /* Ensure inputs, textareas, selectboxes, and secondary buttons have crisp contrast */
+    .stApp input,
+    .stApp textarea,
+    .stApp [data-baseweb="input"] input,
+    .stApp [data-baseweb="textarea"] textarea,
+    .stApp [data-baseweb="select"] > div {{
+      background-color: #ffffff !important;
+      color: #102a23 !important;
+      -webkit-text-fill-color: #102a23 !important;
+      border-color: #b7cfc2 !important;
+    }}
+    .stApp input::placeholder,
+    .stApp textarea::placeholder {{
+      color: #536b61 !important;
+      -webkit-text-fill-color: #536b61 !important;
+      opacity: 1 !important;
+    }}
+    .stApp button[kind="secondary"] {{
+      background-color: #ffffff !important;
+      color: #102a23 !important;
+      border: 1px solid #9ab9aa !important;
+    }}
+    .stApp button[kind="primary"] {{
+      background-color: #147d59 !important;
+      color: #ffffff !important;
+      border: 1px solid #0f6346 !important;
+    }}
+    .stApp button[kind="primary"] p,
+    .stApp button[kind="primary"] span {{
+      color: #ffffff !important;
+    }}
+    /* Alert boxes (info, warning, success, error) high contrast */
+    .stApp [data-testid="stAlert"] p,
+    .stApp [data-testid="stAlert"] li,
+    .stApp [data-testid="stAlert"] strong {{
+      color: #102a23 !important;
+    }}
+    [data-testid="stHeader"] {{ background: rgba(244, 250, 245, 0.92) !important; }}
     [data-testid="stMetric"] {{
-      background: white;
-      border: 1px solid #e0ebe3;
+      background: #ffffff !important;
+      border: 1px solid #cde0d4 !important;
       border-radius: 16px;
       padding: 18px 20px;
       box-shadow: 0 8px 24px rgba(20, 51, 43, 0.05);
     }}
-    [data-testid="stMetricLabel"] p {{ color: var(--muted); }}
-    [data-testid="stMetricValue"] {{ color: var(--ink); }}
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] div {{
+      color: #0d261f !important;
+    }}
     [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] {{
       gap: 1rem;
     }}
@@ -83,17 +163,18 @@ st.markdown(
       animation: bright-light-pulse 2.2s ease-in-out infinite;
     }}
     .hero-card {{
-      background: linear-gradient(120deg, #123f32, #167a58);
-      color: #f4fff7;
+      background: linear-gradient(120deg, #123f32, #167a58) !important;
+      color: #ffffff !important;
       border-radius: 24px;
       padding: 26px 30px;
       margin: 4px 0 20px;
       box-shadow: 0 18px 44px rgba(18, 63, 50, .18);
     }}
-    .hero-card h2 {{ color: white; margin: 0 0 6px; }}
-    .hero-card p {{ color: #d3eee0; margin: 0; }}
+    .hero-card h2 {{ color: #ffffff !important; margin: 0 0 6px; }}
+    .hero-card p {{ color: #e6f7ed !important; margin: 0; }}
     .search-result {{
-      background: white;
+      background: #ffffff !important;
+      color: #102a23 !important;
       border-left: 4px solid #27a675;
       border-radius: 10px;
       padding: 12px 16px;
@@ -102,20 +183,28 @@ st.markdown(
     }}
     .scenario-card {{
       min-height: 154px;
-      background: white;
-      border: 1px solid #dce9df;
+      background: #ffffff !important;
+      color: #102a23 !important;
+      border: 1px solid #c9dfd1;
       border-top: 5px solid #e8b44d;
       border-radius: 16px;
       padding: 16px;
+      margin-bottom: 10px;
       box-shadow: 0 8px 22px rgba(20, 51, 43, .06);
+    }}
+    .scenario-card strong,
+    .scenario-card p,
+    .scenario-card small {{
+      color: #102a23 !important;
     }}
     .scenario-card.selected {{
       border-top-color: #16815c;
-      background: #f0faf3;
+      background: #e8f7ee !important;
     }}
     .money-visual {{
-      background: linear-gradient(135deg, #e6f4eb, #f4f8e9 55%, #e8f4f5);
-      border: 1px solid #d5e8dc;
+      background: linear-gradient(135deg, #e6f4eb, #f4f8e9 55%, #e8f4f5) !important;
+      color: #102a23 !important;
+      border: 1px solid #c5dfd0;
       border-radius: 22px;
       padding: 22px;
       margin: 12px 0;
@@ -125,7 +214,7 @@ st.markdown(
       align-items: center;
       gap: 12px;
       margin: 12px 0;
-      color: #173c30;
+      color: #102a23 !important;
       font-weight: 700;
     }}
     .money-coin {{
@@ -137,11 +226,11 @@ st.markdown(
       justify-content: center;
       background: #f3c45f;
       border: 3px solid #dfaa3f;
-      color: #644611;
+      color: #4f3509 !important;
       font-size: 19px;
       box-shadow: inset 0 0 0 3px rgba(255,255,255,.35);
     }}
-    .money-coin.usd {{ background: #c9e8d2; border-color: #80ba91; color: #14583c; }}
+    .money-coin.usd {{ background: #c9e8d2; border-color: #80ba91; color: #0f4730 !important; }}
     .money-bar {{
       height: 12px;
       min-width: 3px;
@@ -151,7 +240,7 @@ st.markdown(
     }}
     .money-bar.usd {{ background: linear-gradient(90deg, #3286a2, #76c6ca); }}
     .section-kicker {{
-      color: #20815e;
+      color: #166b4d !important;
       text-transform: uppercase;
       letter-spacing: .12em;
       font-size: .75rem;
@@ -181,6 +270,7 @@ def toggle_large_text():
 
 def format_brl(value):
     return f"R$ {value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
 
 CONCEPTS = [
     {
@@ -340,12 +430,13 @@ with col_a11y:
     st.button(
         "Aa Texto padrão" if st.session_state.large_text else "Aa Texto maior",
         on_click=toggle_large_text,
+        key="btn_large_text",
     )
 
 st.markdown(
     """
     <div class="hero-card">
-      <div class="section-kicker" style="color:#a7e7bd">FINANÇAS • APRENDIZADO • CRESCIMENTO</div>
+      <div class="section-kicker" style="color:#b7f2cc !important">FINANÇAS • APRENDIZADO • CRESCIMENTO</div>
       <h2>Seu dinheiro, em uma perspectiva global.</h2>
       <p>Explore conceitos financeiros e teste cenários fictícios em reais e dólares — os números mudam enquanto você ajusta os controles.</p>
     </div>
@@ -392,7 +483,7 @@ st.warning(
 )
 
 step_names = ["1. Boas-vindas", "2. Pré-teste", "3. 5 Conceitos", "4. Perfil e Simulador", "5. Pós-teste"]
-selected_step = st.radio(
+st.radio(
     "Navegação da trilha",
     options=list(range(len(step_names))),
     format_func=lambda i: step_names[i],
@@ -413,39 +504,42 @@ if st.session_state.step == 0:
     )
     st.markdown("**Público-alvo:** Jovens adultos iniciantes (18–25 anos) que nunca investiram no exterior.")
     st.markdown("**Meta ao final:** Explicar o que é uma cota tokenizada, o que ela não garante, como separar câmbio/preço/registro e quais perguntas fazer antes de investir.")
-    st.button("Começar Teste Antes da Trilha →", type="primary", on_click=go_to_step, args=(1,))
+    st.button("Começar Teste Antes da Trilha →", type="primary", on_click=go_to_step, args=(1,), key="btn_start_pre")
 
 # --- Step 1: Pre-test ---
 elif st.session_state.step == 1:
     st.header("Teste Antes da Trilha")
-    st.write("Marque a alternativa que faz mais sentido hoje e explique com suas palavras o porquê.")
+    st.write("Marque a alternativa que faz mais sentido hoje. A justificativa escrita é opcional e rápida.")
 
     for q in TEST_QUESTIONS:
-        st.subheader(f"Pergunta ({q['concept']})")
-        st.write(q["prompt"])
-        prev_idx = st.session_state.pre_answers.get(q["id"])
-        choice = st.radio(
-            "Escolha uma opção:",
-            options=list(range(len(q["options"]))),
-            format_func=lambda idx, opts=q["options"]: opts[idx],
-            index=prev_idx,
-            key=f"pre_radio_{q['id']}",
-        )
-        st.session_state.pre_answers[q["id"]] = choice
+        with st.container(border=True):
+            st.subheader(f"Pergunta ({q['concept']})")
+            st.write(q["prompt"])
+            prev_idx = st.session_state.pre_answers.get(q["id"])
+            choice = st.radio(
+                "Escolha uma opção:",
+                options=list(range(len(q["options"]))),
+                format_func=lambda idx, opts=q["options"]: opts[idx],
+                index=prev_idx,
+                key=f"pre_radio_{q['id']}",
+            )
+            st.session_state.pre_answers[q["id"]] = choice
 
-        reason = st.text_area(
-            "Explique com suas palavras por que escolheu isso:",
-            value=st.session_state.pre_reasons.get(q["id"], ""),
-            key=f"pre_reason_{q['id']}",
-            height=70,
-        )
-        st.session_state.pre_reasons[q["id"]] = reason
+            st.caption("Opcional — escreva em 1 linha se quiser resumir sua lógica:")
+            reason = st.text_area(
+                "Sua justificativa (opcional):",
+                value=st.session_state.pre_reasons.get(q["id"], ""),
+                key=f"pre_reason_{q['id']}",
+                label_visibility="collapsed",
+                height=62,
+            )
+            st.session_state.pre_reasons[q["id"]] = reason
 
     c1, c2 = st.columns(2)
     with c1:
-        st.button("← Voltar", on_click=go_to_step, args=(0,))
+        st.button("← Voltar", on_click=go_to_step, args=(0,), key="btn_pre_back")
     with c2:
-        st.button("Ir para os 5 Conceitos →", type="primary", on_click=go_to_step, args=(2,))
+        st.button("Ir para os 5 Conceitos →", type="primary", on_click=go_to_step, args=(2,), key="btn_pre_next")
 
 # --- Step 2: 5 Concepts ---
 elif st.session_state.step == 2:
@@ -470,7 +564,7 @@ elif st.session_state.step == 2:
             st.session_state.concept_answers[c["id"]] = ans
 
             if ans is None:
-                st.info("Escolha uma alternativa para ver o feedback.")
+                st.caption("Selecione uma opção acima para ver o feedback.")
             elif ans == c["correct"]:
                 st.success(f"✓ {c['ok_msg']}")
             else:
@@ -478,9 +572,9 @@ elif st.session_state.step == 2:
 
     c1, c2 = st.columns(2)
     with c1:
-        st.button("← Pré-teste", on_click=go_to_step, args=(1,))
+        st.button("← Pré-teste", on_click=go_to_step, args=(1,), key="btn_concepts_back")
     with c2:
-        st.button("Ir para Perfil e Simulador →", type="primary", on_click=go_to_step, args=(3,))
+        st.button("Ir para Perfil e Simulador →", type="primary", on_click=go_to_step, args=(3,), key="btn_concepts_next")
 
 # --- Step 3: Profile & 10-Year Simulation ---
 elif st.session_state.step == 3:
@@ -488,11 +582,11 @@ elif st.session_state.step == 3:
 
     col1, col2, col3 = st.columns(3)
     with col1:
-        risk = st.selectbox("Tolerância a oscilações", ["Baixa", "Média", "Alta"], index=1)
+        risk = st.selectbox("Tolerância a oscilações", ["Baixa", "Média", "Alta"], index=1, key="sim_risk")
     with col2:
-        horizon = st.selectbox("Horizonte", ["Até 2 anos", "2 a 5 anos", "5 a 10+ anos"], index=2)
+        horizon = st.selectbox("Horizonte", ["Até 2 anos", "2 a 5 anos", "5 a 10+ anos"], index=2, key="sim_horizon")
     with col3:
-        goal = st.selectbox("Objetivo", ["Reserva", "Meta de médio prazo", "Longo prazo"], index=2)
+        goal = st.selectbox("Objetivo", ["Reserva", "Meta de médio prazo", "Longo prazo"], index=2, key="sim_goal")
 
     st.info(
         f"**Perfil simulado:** Tolerância **{risk}** • Horizonte **{horizon}** • Objetivo **{goal}**. "
@@ -510,25 +604,30 @@ elif st.session_state.step == 3:
     with mix_col:
         usd_pct = st.slider(
             "Parte em dólar (USD)", min_value=0, max_value=100, value=50, step=5,
-            format="%d%%",
+            format="%d%%", key="sim_usd_pct",
+        )
+        brl_pct_preview = 100 - usd_pct
+        st.caption(
+            f"Divisão inicial: **{brl_pct_preview}% em Reais** e **{usd_pct}% em Dólar** (somam 100%). "
+            "Se a parte em dólar diminui, a parte em reais aumenta."
         )
     with time_col:
-        years = st.slider("Prazo da simulação", min_value=1, max_value=30, value=10, format="%d anos")
+        years = st.slider("Prazo da simulação", min_value=1, max_value=30, value=10, format="%d anos", key="sim_years")
 
     rate_col, brl_return_col = st.columns(2)
     with rate_col:
         exchange_rate = st.number_input(
             "Câmbio ilustrativo (R$ / US$)", min_value=0.1, max_value=100.0,
-            value=5.0, step=0.1, format="%.2f",
+            value=5.0, step=0.1, format="%.2f", key="sim_fx_rate",
         )
     with brl_return_col:
-        fx_change = st.slider("Variação anual do câmbio", -20, 20, 0, format="%d%%")
+        fx_change = st.slider("Variação anual do câmbio", -20, 20, 0, format="%d%%", key="sim_fx_change")
 
     return_col_brl, return_col_usd = st.columns(2)
     with return_col_brl:
-        brl_return = st.slider("Variação anual BRL", -20, 30, 6, format="%d%%")
+        brl_return = st.slider("Variação anual BRL", -20, 30, 6, format="%d%%", key="sim_brl_return")
     with return_col_usd:
-        usd_return = st.slider("Variação anual USD", -20, 30, 7, format="%d%%")
+        usd_return = st.slider("Variação anual USD", -20, 30, 7, format="%d%%", key="sim_usd_return")
 
     brl_pct = 100 - usd_pct
     brl_share = starting_amount * brl_pct / 100
@@ -564,7 +663,7 @@ elif st.session_state.step == 3:
             </div>
             <strong>{format_brl(projected_usd_in_brl)}</strong>
           </div>
-          <div style="color:#536c60;font-size:.88rem">
+          <div style="color:#243d34;font-size:.88rem">
             A parte em dólar é convertida pelo câmbio projetado de R$ {projected_exchange_rate:.2f} por US$ 1.
             Barras e resultados são exemplos matemáticos, não previsões.
           </div>
@@ -604,50 +703,53 @@ elif st.session_state.step == 3:
     )
     for index, (title, example, takeaway) in enumerate(scenarios):
         selected_class = " selected" if index == scenario_choice else ""
-        with st.container():
-            st.markdown(
-                f"""
-                <div class="scenario-card{selected_class}">
-                  <strong>{'✓ Em foco · ' if index == scenario_choice else ''}{title}</strong>
-                  <p>{example}</p>
-                  <small>{takeaway}</small>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        st.markdown(
+            f"""
+            <div class="scenario-card{selected_class}">
+              <strong>{'✓ Em foco · ' if index == scenario_choice else ''}{title}</strong>
+              <p>{example}</p>
+              <small>{takeaway}</small>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     c1, c2 = st.columns(2)
     with c1:
-        st.button("← 5 Conceitos", on_click=go_to_step, args=(2,))
+        st.button("← 5 Conceitos", on_click=go_to_step, args=(2,), key="btn_sim_back")
     with c2:
-        st.button("Fazer Teste Depois da Trilha →", type="primary", on_click=go_to_step, args=(4,))
+        st.button("Fazer Teste Depois da Trilha →", type="primary", on_click=go_to_step, args=(4,), key="btn_sim_next")
 
 # --- Step 4: Post-test & Before/After ---
 elif st.session_state.step == 4:
     st.header("Teste Depois da Trilha & Comparação Antes/Depois")
+    st.write("Responda às perguntas abaixo. A justificativa escrita é opcional e rápida.")
 
     for q in TEST_QUESTIONS:
-        st.subheader(f"Pergunta ({q['concept']})")
-        st.write(q["prompt"])
-        prev_idx = st.session_state.post_answers.get(q["id"])
-        choice = st.radio(
-            "Escolha uma opção:",
-            options=list(range(len(q["options"]))),
-            format_func=lambda idx, opts=q["options"]: opts[idx],
-            index=prev_idx,
-            key=f"post_radio_{q['id']}",
-        )
-        st.session_state.post_answers[q["id"]] = choice
+        with st.container(border=True):
+            st.subheader(f"Pergunta ({q['concept']})")
+            st.write(q["prompt"])
+            prev_idx = st.session_state.post_answers.get(q["id"])
+            choice = st.radio(
+                "Escolha uma opção:",
+                options=list(range(len(q["options"]))),
+                format_func=lambda idx, opts=q["options"]: opts[idx],
+                index=prev_idx,
+                key=f"post_radio_{q['id']}",
+            )
+            st.session_state.post_answers[q["id"]] = choice
 
-        reason = st.text_area(
-            "Explique com suas palavras por que escolheu isso:",
-            value=st.session_state.post_reasons.get(q["id"], ""),
-            key=f"post_reason_{q['id']}",
-            height=70,
-        )
-        st.session_state.post_reasons[q["id"]] = reason
+            st.caption("Opcional — escreva em 1 linha se quiser resumir sua lógica:")
+            reason = st.text_area(
+                "Sua justificativa (opcional):",
+                value=st.session_state.post_reasons.get(q["id"], ""),
+                key=f"post_reason_{q['id']}",
+                label_visibility="collapsed",
+                height=62,
+            )
+            st.session_state.post_reasons[q["id"]] = reason
 
-    if st.button("Calcular Comparação Antes vs. Depois", type="primary"):
+    if st.button("Calcular Comparação Antes vs. Depois", type="primary", key="btn_calc_compare"):
         st.session_state.comparison = {
             "pre_score": sum(
                 1
@@ -681,7 +783,7 @@ elif st.session_state.step == 4:
                 f"- **{q['concept'].capitalize()}:** antes **{pre_txt}** · depois **{post_txt}**"
             )
 
-    st.button("← Voltar ao Simulador", on_click=go_to_step, args=(3,))
+    st.button("← Voltar ao Simulador", on_click=go_to_step, args=(3,), key="btn_post_back")
 
 st.divider()
 
